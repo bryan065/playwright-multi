@@ -5,6 +5,8 @@ services:
       dockerfile: Dockerfile
       args:
         PLAYWRIGHT_IMAGE: ${PLAYWRIGHT_IMAGE:-mcr.microsoft.com/playwright:latest}
+        BROWSER: firefox
+    image: bryan065/playwright-multi:firefox
     container_name: ${FIREFOX_CONTAINER_NAME:-playwright-mcp-firefox}
     init: true
     stdin_open: true
@@ -15,6 +17,7 @@ services:
     volumes:
       - ${FIREFOX_PROFILE_DIR:-./profiles/firefox}:/ms-playwright-profile
     environment:
+      PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
       PLAYWRIGHT_MCP_BROWSER: firefox
       PLAYWRIGHT_MCP_PORT: "8931"
       PLAYWRIGHT_MCP_HOST: ${MCP_HOST:-0.0.0.0}
@@ -28,6 +31,8 @@ services:
       dockerfile: Dockerfile
       args:
         PLAYWRIGHT_IMAGE: ${PLAYWRIGHT_IMAGE:-mcr.microsoft.com/playwright:latest}
+        BROWSER: webkit
+    image: bryan065/playwright-multi:webkit
     container_name: ${WEBKIT_CONTAINER_NAME:-playwright-mcp-webkit}
     init: true
     stdin_open: true
@@ -38,6 +43,7 @@ services:
     volumes:
       - ${WEBKIT_PROFILE_DIR:-./profiles/webkit}:/ms-playwright-profile
     environment:
+      PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
       PLAYWRIGHT_MCP_BROWSER: webkit
       PLAYWRIGHT_MCP_PORT: "8931"
       PLAYWRIGHT_MCP_HOST: ${MCP_HOST:-0.0.0.0}
