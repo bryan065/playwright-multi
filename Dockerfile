@@ -1,19 +1,37 @@
-ARG PLAYWRIGHT_IMAGE=mcr.microsoft.com/playwright:v1.58.0-noble
+ARG PLAYWRIGHT_IMAGE=mcr.microsoft.com/playwright:latest
 FROM ${PLAYWRIGHT_IMAGE}
 
 ARG BROWSER=firefox
+ARG MCP_VERSION=latest
+ARG PLAYWRIGHT_VERSION=""
+
 ENV NPM_CONFIG_UPDATE_NOTIFIER=false
 ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 
-# Validate requested browser engine, install MCP server + matching playwright CLI,
-# and install only that single browser binary and its OS dependencies.
-RUN case "$BROWSER" in \
+RUN set -eux; \
+    case "$BROWSER" in \
       firefox|webkit|chromium) ;; \
       *) echo "Unsupported BROWSER=$BROWSER" && exit 1 ;; \
-    esac \
-    && npm install -g @playwright/mcp@1.58.0 playwright@1.58.0 \
-    && npx --yes playwright install --with-deps "$BROWSER" \
-    && chmod -R a+rX /ms-playwright \
-    && npm cache clean --force
+    esac; \
+    npm install -g "@playwright/mcp@${MCP_VERSION}"; \
+    MCP_ROOT="$(npm root -g)/@playwright/mcp"; \
+    # No pin given -> ask the MCP server's own playwright-core which version it needs
+    if [ -z "$PLAYWRIGHT_VERSION" ]; then \
+      PLAYWRIGHT_VERSION="$(node -p "require(require.resolve('playwright-core/package.json',{paths:[process.argv[1]]})).version" "$MCP_ROOT")"; \
+    fi; \
+    echo "==> Aligning CLI playwright@$PLAYWRIGHT_VERSION with @playwright/mcp"; \
+    npm install -g "playwright@$PLAYWRIGHT_VERSION"; \
+    npx --yes playwright install --with-deps "$BROWSER"; \
+    chmod -R a+rX /ms-playwright; \
+    npm cache clean --force; \
+    # Guardrail: assert the binary exists at the exact path MCP will look for
+    node -e ' \
+      const fs = require("fs"); \
+      const pw = require(require.resolve("playwright-core", { paths: [process.argv[1]] })); \
+      const exe = pw[process.argv[2]].executablePath(); \
+      fs.accessSync(exe, fs.constants.X_OK); \
+      console.log("verified: " + exe + " (playwright-core " + \
+        require(require.resolve("playwright-core/package.json", { paths: [process.argv[1]] })).version + ")"; \
+    ' "$MCP_ROOT" "$BROWSER"
 
 ENTRYPOINT ["playwright-mcp"]
