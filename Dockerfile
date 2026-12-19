@@ -1,9 +1,18 @@
-ARG PLAYWRIGHT_IMAGE=mcr.microsoft.com/playwright:latest
-FROM ${PLAYWRIGHT_IMAGE}
+FROM node:22-bookworm-slim
 
-ENV NPM_CONFIG_UPDATE_NOTIFIER=false
+ARG BROWSER=firefox
+ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+ENV npm_config_update_notifier=false
 
-# Install the MCP server package globally on top of the Playwright browser image
-RUN npm install -g @playwright/mcp@latest && npm cache clean --force
+WORKDIR /app
 
-ENTRYPOINT ["playwright-mcp"]
+# Install only the requested browser engine and its Linux OS dependencies
+RUN case "$BROWSER" in \
+      firefox|webkit|chromium) ;; \
+      *) echo "Unsupported BROWSER=$BROWSER" && exit 1 ;; \
+    esac \
+    && npx -y @playwright/mcp@latest --help >/dev/null 2>&1 || true \
+    && npx -y playwright@latest install --with-deps "$BROWSER" \
+    && chmod -R a+rX /ms-playwright
+
+ENTRYPOINT ["npx", "-y", "@playwright/mcp@latest"]
