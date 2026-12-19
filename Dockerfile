@@ -1,4 +1,4 @@
-ARG PLAYWRIGHT_IMAGE=mcr.microsoft.com/playwright:latest
+ARG PLAYWRIGHT_IMAGE=mcr.microsoft.com/playwright:v1.58.0-noble
 FROM ${PLAYWRIGHT_IMAGE}
 
 ARG BROWSER=firefox
@@ -11,7 +11,7 @@ RUN case "$BROWSER" in \
       firefox|webkit|chromium) ;; \
       *) echo "Unsupported BROWSER=$BROWSER" && exit 1 ;; \
     esac \
-    && npm install -g @playwright/mcp@latest playwright@latest \
+    && npm install -g @playwright/mcp@1.58.0 playwright@1.58.0 \
     && npx --yes playwright install --with-deps "$BROWSER" \
     && chmod -R a+rX /ms-playwright \
     && npm cache clean --force
