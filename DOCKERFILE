@@ -1,4 +1,4 @@
-ARG PLAYWRIGHT_IMAGE=mcr.microsoft.com/playwright:v1.66.0-noble
+ARG PLAYWRIGHT_IMAGE=mcr.microsoft.com/playwright:latest
 FROM ${PLAYWRIGHT_IMAGE}
 
 ENV NPM_CONFIG_UPDATE_NOTIFIER=false
