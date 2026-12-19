@@ -5,6 +5,8 @@ services:
       dockerfile: Dockerfile
       args:
         PLAYWRIGHT_IMAGE: ${PLAYWRIGHT_IMAGE:-mcr.microsoft.com/playwright:latest}
+        MCP_VERSION: ${MCP_VERSION:-latest}
+        PLAYWRIGHT_VERSION: ${FIREFOX_PLAYWRIGHT_VERSION:-}
         BROWSER: firefox
     image: bryan065/playwright-multi:firefox
     container_name: ${FIREFOX_CONTAINER_NAME:-playwright-mcp-firefox}
@@ -31,6 +33,8 @@ services:
       dockerfile: Dockerfile
       args:
         PLAYWRIGHT_IMAGE: ${PLAYWRIGHT_IMAGE:-mcr.microsoft.com/playwright:latest}
+        MCP_VERSION: ${MCP_VERSION:-latest}
+        PLAYWRIGHT_VERSION: ${WEBKIT_PLAYWRIGHT_VERSION:-}
         BROWSER: webkit
     image: bryan065/playwright-multi:webkit
     container_name: ${WEBKIT_CONTAINER_NAME:-playwright-mcp-webkit}
