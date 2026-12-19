@@ -1,0 +1,46 @@
+services:
+  playwright-firefox:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        PLAYWRIGHT_IMAGE: ${PLAYWRIGHT_IMAGE:-mcr.microsoft.com/playwright:latest}
+    container_name: ${FIREFOX_CONTAINER_NAME:-playwright-mcp-firefox}
+    init: true
+    stdin_open: true
+    shm_size: ${SHM_SIZE:-1gb}
+    restart: unless-stopped
+    ports:
+      - "${FIREFOX_PORT:-8932}:8931"
+    volumes:
+      - ${FIREFOX_PROFILE_DIR:-./profiles/firefox}:/ms-playwright-profile
+    environment:
+      PLAYWRIGHT_MCP_BROWSER: firefox
+      PLAYWRIGHT_MCP_PORT: "8931"
+      PLAYWRIGHT_MCP_HOST: ${MCP_HOST:-0.0.0.0}
+      PLAYWRIGHT_MCP_ALLOWED_HOSTS: ${ALLOWED_HOSTS:-*}
+      PLAYWRIGHT_MCP_HEADLESS: ${HEADLESS:-true}
+      PLAYWRIGHT_MCP_USER_DATA_DIR: /ms-playwright-profile
+
+  playwright-webkit:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        PLAYWRIGHT_IMAGE: ${PLAYWRIGHT_IMAGE:-mcr.microsoft.com/playwright:latest}
+    container_name: ${WEBKIT_CONTAINER_NAME:-playwright-mcp-webkit}
+    init: true
+    stdin_open: true
+    shm_size: ${SHM_SIZE:-1gb}
+    restart: unless-stopped
+    ports:
+      - "${WEBKIT_PORT:-8933}:8931"
+    volumes:
+      - ${WEBKIT_PROFILE_DIR:-./profiles/webkit}:/ms-playwright-profile
+    environment:
+      PLAYWRIGHT_MCP_BROWSER: webkit
+      PLAYWRIGHT_MCP_PORT: "8931"
+      PLAYWRIGHT_MCP_HOST: ${MCP_HOST:-0.0.0.0}
+      PLAYWRIGHT_MCP_ALLOWED_HOSTS: ${ALLOWED_HOSTS:-*}
+      PLAYWRIGHT_MCP_HEADLESS: ${HEADLESS:-true}
+      PLAYWRIGHT_MCP_USER_DATA_DIR: /ms-playwright-profile
